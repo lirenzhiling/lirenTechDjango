@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>注册</title>
+    <script src="/static/js/jquery-2.1.4.min.js" rel="script" type="application/javascript"></script>
+    <link href="/static/css/register.css" type="text/css" rel="stylesheet">
+</head>
+<body>
+    <div class="register_contain">
+        <div class="register_header">
+          <h2>利刃科技账号注册</h2>
+        </div>
+        <form class="register_body" autocomplete="off" method="post">
+           {% csrf_token %}
+          <div class="input_tips">请输入4-16位字符的账号</div>
+          <input class="input" type="text" placeholder="请输入用户名" id="phone" name="user">
+          <span style="display: none;color: red"></span>
+          <input class="input" type="text" placeholder="请输入邮箱" name="email">
+          <span style="display: none;color: red"></span>
+          <div class="register_test" id="register_test">
+            <input class="input" type="text" placeholder="请输入验证码" id="test_code" name="emailcode">
+            <span class="get_test" id="send">获取验证码</span>
+          </div>
+          <span style="display: none;color: red"></span>
+          <div class="input_tips" style="top: 35%;">请输入8-16位含有数字或字母的密码</div>
+          <input class="input" type="text" placeholder="请输入密码" id="first_password" name="pwd">
+          <span style="display: none;color: red"></span>
+          <input class="input" type="text" placeholder="确认密码" id="second_password" name="cpwd">
+          <span style="display: none;color: red"></span><br>
+           性别：男<input type="radio" name="gender" value="1" checked>
+                 女<input type="radio" name="gender" value="0"><br><br>
+           头像：<input type="file" id="imageFile" name="head" accept="image/*" multiple><br>
+          <input class="input" type="submit" value="注册" id="register_submit" onclick="return false">
+        </form>
+    </div>
+{#    <form method="post">#}
+{#        {% csrf_token %}#}
+{#        用户名：<input type="text" name="user"><span style="display: none;color: red"></span><br>#}
+{#        密码：<input type="password" name="pwd"><span style="display: none;color: red"></span><br>#}
+{#        确认密码：<input type="password" name="cpwd"><span style="display: none;color: red"></span><br>#}
+{#        邮箱：<input type="email" name="email"><span style="display: none;color: red"></span><br>#}
+{#        填写验证码：<input type="text" name="emailcode"><span style="display: none;color: red"></span><br>#}
+{#        性别：男<input type="radio" name="gender" value="1" checked>#}
+{#             女<input type="radio" name="gender" value="0"><br>#}
+{#        头像：<input type="file" id="imageFile" name="head" accept="image/*" multiple>#}
+{#        <br>#}
+{#        <input type="submit" value="注册" onclick="return false"><span style="display: none;color: red"></span>#}
+{#    </form>#}
+{#    <button id="send">发送验证码</button>#}
+
+    <script>
+        /*----------------------------------验证码js--------------------------------------*/
+        $(function () {
+            const get_test = document.querySelector('.get_test')
+            let t = 6
+            get_test.addEventListener('click', function () {
+                if (t === 6) {
+                    const a = setInterval(function () {
+                        t--
+                        if (t === 0) {
+                            t = 6
+                            get_test.innerHTML = '获取验证码'
+                            return clearInterval(a)
+                        }
+                        get_test.innerHTML = `${t}秒后重新发送`
+                    }, 1000)
+                } else {
+                    return
+                }
+            })
+        })
+        /*----------------------------------验证码js--------------------------------------*/
+        /*----------------------------------密码提示js--------------------------------------*/
+        $(function () {
+            const first_password = document.querySelector('#first_password')
+
+            first_password.addEventListener('focus', function () {
+                this.previousSibling.previousSibling.style.display = 'block'
+            })
+            first_password.addEventListener('focusout', function () {
+                this.previousSibling.previousSibling.style.display = 'none'
+            })
+        })
+        /*----------------------------------密码提示js--------------------------------------*/
+        /*----------------------------------账号提示js--------------------------------------*/
+        $(function () {
+            const phone = document.querySelector('#phone')
+
+            phone.addEventListener('focus', function () {
+                this.previousSibling.previousSibling.style.display = 'block'
+            })
+            phone.addEventListener('focusout', function () {
+                this.previousSibling.previousSibling.style.display = 'none'
+            })
+        })
+        /*----------------------------------账号提示js--------------------------------------*/
+        $(function () {
+            is_error_name=false
+            is_error_pwd=false
+            is_error_cpwd=false
+            is_error_code=false
+
+            emailCode='艾格瑞'
+            function send_email(){
+                email=$("input[name='email']").val()
+                data={'email':email}
+                $.ajax({
+                        url: "/user/send_code/",
+                        type:'post',
+                        data:data,
+                        success:function (data) {
+                            if (data.error == 200){
+                                emailCode=data.errmsg
+                            }else{
+                                $("button[id='send']").next().html(data.errmsg).show()
+                            }
+                        }
+                    })
+            }
+            function check_name() {
+                $user=$("input[name='user']")
+                user=$user.val()
+                if (user==""){
+                    $user.next().html("用户名不能为空").show()
+                    is_error_name=false
+                }else {
+                    reg=/[0-9a-zA-Z]{4,16}/
+                    if (reg.test(user)){
+                        $.post("/user/check_username/",{"username":user},function (data) {
+                            if (data.error==1){
+                                $user.next().html("该账号已注册").show()
+                                is_error_name=false
+                            }else {
+                                $user.next().hide()
+                                is_error_name=true
+                            }
+                        })
+
+                        $user.next().hide()
+                    }else {
+                        $user.next().html("账号为4-16位字符组成").show()
+                        is_error_name=false
+                    }
+
+                }
+            }
+            function check_pwd(){
+                $pwd=$("input[name='pwd']")
+                pwd=$pwd.val()
+                reg=/[0-9a-zA-Z]{8,16}/
+                if (reg.test(pwd)){
+                    $pwd.next().hide()
+                    is_error_pwd=true
+                }else {
+                    $pwd.next().html("密码为8-16位数字或字母组成").show()
+                    is_error_pwd=false
+                }
+            }
+            function check_cpwd(){
+                $pwd=$("input[name='pwd']")
+                $cpwd=$("input[name='cpwd']")
+                pwd=$pwd.val()
+                cpwd=$cpwd.val()
+                if (pwd==cpwd){
+                    $("input[name='cpwd']").next().hide()
+                    is_error_cpwd=true
+                }else {
+                    $("input[name='cpwd']").next().html("2次输入密码不一致").show()
+                    is_error_cpwd=false
+                }
+            }
+            function check_code(){
+                if (emailCode==$("input[name='emailcode']").val()){
+                    is_error_code=true
+                    $("div[id='register_test']").next().hide()
+                }else {
+                    is_error_code=false
+                    $("div[id='register_test']").next().html("验证码错误").show()
+                }
+            }
+
+            $("span[id='send']").click(function () {
+                send_email()
+            })
+
+            $("input[name='user']").blur(function () {
+                check_name()
+            })
+            $("input[name='pwd']").blur(function () {
+                check_pwd()
+            })
+            $("input[name='cpwd']").blur(function () {
+                check_cpwd()
+            })
+            $("input[name='emailcode']").blur(function () {
+                check_code()
+            })
+            $(":submit").click(function () {
+                if (is_error_name && is_error_pwd && is_error_cpwd && is_error_code){
+                    user=$("input[name='user']").val()
+                    pwd=$("input[name='pwd']").val()
+                    cpwd=$("input[name='cpwd']").val()
+                    gender=$("input[name='gender']").val()
+                    email=$("input[name='email']").val()
+                    data=new FormData()
+                    data.append('user',user)
+                    data.append("pwd",pwd)
+                    data.append("cpwd",cpwd)
+                    data.append("gender",gender)
+                    data.append("email",email)
+                    head=$('#imageFile')[0].files[0]
+                    {#data={'user':user,'pwd':pwd,'cpwd':cpwd,'gender':gender,#}
+                    {#        'email':email,'head':head}#}
+
+                    data.append("head",head)
+                    $.ajax({
+                        url: "/user/register/",
+                        type:'post',
+                        data:data,
+                        contentType:false,
+                        processData:false,
+                        success:function (data) {
+                            if (data.error == 200) {
+                                window.location.href = data.url
+                            } else {
+                                $(":submit").next().html(data.errmsg).show()
+                            }
+                        }
+                    })
+                }else {
+                    $(":submit").next().html("请检查必填项").show()
+                }
+            })
+        })
+    </script>
+
+
+</body>
+</html>

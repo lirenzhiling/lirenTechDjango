@@ -1,0 +1,139 @@
+{% extends "index.html" %}
+
+{% block head %}
+    <title>发布</title>
+{% endblock %}
+
+{% block style %}
+<link href="/static/css/write.css" type="text/css" rel="stylesheet">
+{% endblock %}
+
+{% block body %}
+    <script src="/static/ueditor/ueditor.config.js"></script>
+    <script src="/static/ueditor/ueditor.all.min.js"></script>
+    <script type="text/javascript">
+        var ue = UE.getEditor('my_ue',{
+            serverUrl: '/ueditor/controller/?imagePathFormat=blog%2F&filePathFormat=blog%2Ffiles'
+        });
+    </script>
+    <h1>写博客</h1>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="elementss input-group">
+          <span class="items input-group-addon" id="basic-addon1">标题</span>
+          <input name="title" type="text" class="form-control" aria-describedby="basic-addon1" required>
+        </div>
+        <span class="tip" id="titleT"></span>
+
+        <div class="elementss input-group">
+          <span class="items input-group-addon" id="basic-addon1">分类</span>
+          <label><input style="margin: 10px" type="radio" name="category" value="拼车">拼车</label><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+          <label><input style="margin: 10px" type="radio" name="category" value="闲置">闲置</label><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+          <label><input style="margin: 10px" type="radio" name="category" value="闲聊">闲聊</label><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+          <label><input style="margin: 10px" type="radio" name="category" value="快递代领">快递代领</label>
+        </div>
+        <span class="tip" id="categoryT"></span>
+
+        <div class="elementss input-group">
+          <span class="items input-group-addon" id="basic-addon1">标签</span>
+          <label><input style="margin: 10px" type="checkbox" name="tag" value="故事">故事</label><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+          <label><input style="margin: 10px" type="checkbox" name="tag" value="表白">表白</label><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+          <label><input style="margin: 10px" type="checkbox" name="tag" value="学习">学习</label><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+          <label><input style="margin: 10px" type="checkbox" name="tag" value="交友">交友</label>
+        </div>
+
+        <div class="elementss input-group">
+          <span class="items input-group-addon" id="basic-addon1">内容</span>
+          <div id="my_ue" style="width: 100%"></div>
+        </div>
+
+        <div class=" elementss input-group">
+          <span class="items input-group-addon" id="basic-addon1">封面</span>
+          <input name="img" type="file" id="imageFile" accept="image/*">
+        </div>
+
+        <input style="width: 100%;" value="提交" class="btn btn-success" type="submit" onclick="return false">
+        <span></span>
+    </form>
+
+{% endblock %}
+
+{% block script %}
+<script>
+    is_error_title=false
+    is_error_category=false
+    function check_title() {
+        $title=$("input[name='title']")
+        title=$title.val()
+        if (title==''){
+            $("span[id='titleT']").html("标题不能为空").show()
+            is_error_title=false
+        }else {
+            $("span[id='titleT']").hide()
+            is_error_title=true
+        }
+    }
+
+    function check_category(){
+        $category=$("input[name='category']:checked")
+        category=$category.val()
+        if (typeof category==='undefined'){
+            $("span[id='categoryT']").html("分类不能为空").show()
+            is_error_category=false
+        }else {
+            $("span[id='categoryT']").hide()
+            is_error_category=true
+        }
+    }
+
+    $("input[name='title']").blur(function () {
+         check_title()
+    })
+    username=$("strong[id='id_username']").text()
+    tags = new Array();
+    zan=0
+    look=0
+    adv=0
+    $(":submit").click(function () {
+        ue.ready(function() {
+            content = ue.getContent();
+
+        });
+        $(":checkbox:checked").each(function (i) {
+            tags[i] = $(this).val();
+        })
+        img=$('#imageFile')[0].files[0]
+        console.log(tags)
+        console.log(typeof tags)
+        check_title()
+        check_category()
+        if (is_error_title&&is_error_category){
+            data=new FormData()
+            data.append('username',username)
+            data.append('title',title)
+            data.append('category',category)
+            data.append('tags',tags)
+            data.append('content',content)
+            data.append('img',img)
+            data.append('zan',zan)
+            data.append('look',look)
+            data.append('adv',adv)
+            $.ajax({
+                url: "/write/",
+                type:'post',
+                data:data,
+                contentType:false,
+                processData:false,
+                success:function (data) {
+                    if (data.error == 200) {
+                        window.location.href = data.url
+                    } else {
+                        $(":submit").next().html(data.errmsg).show()
+                    }
+                }
+            })
+        }
+    })
+</script>
+{% endblock %}

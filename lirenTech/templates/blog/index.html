@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    {% block head %}
+        <title>主页</title>
+    {% endblock %}
+    <script src="/static/js/jquery-2.1.4.min.js" rel="script" type="application/javascript"></script>
+    <script src="/static/js/blog.js" rel="script" type="application/javascript"></script>
+    <link href="/static/css/bootstrap.css" type="text/css" rel="stylesheet">
+    <link href="/static/css/blog.css" type="text/css" rel="stylesheet">
+    <link href="/static/css/index.css" type="text/css" rel="stylesheet">
+    <link href="/static/css/common.css" type="text/css" rel="stylesheet">
+    {% block style %}
+    {% endblock %}
+</head>
+<body class="body">
+    <div class="toolbar" >
+        <img style="height:30px;margin-left: 50px;margin-top: 15px" src="/static/media/blog/logo1.jpg" onclick="home()">
+        <img style="height:60px;margin-left: 15px" src="/static/media/blog/logo2.png" onclick="home()">
+        <ul>
+            <li><a href="/">首页</a></li>
+            <li><a href="/interest/">了解趣事</a></li>
+            <li><a href="/car/">一起拼车</a></li>
+            <li><a href="/available/">出入闲置</a></li>
+            <li><a href="/deliver/">快递代领</a></li>
+        </ul>
+        <div class="user">
+            {% if request.session.username %}
+                <img onclick="userr()" style="width: 40px; height: 40px;border-radius: 40px;" src="/static/media/{{ request.session.head }}">
+                <span onclick="userr()"><strong id="id_username">{{ request.session.username }}</strong></span>
+                <span><a href="/user/logout/">注销/登出</a></span>
+                <button class="btn btn-success"  onclick="w()">发布</button>
+            {% else %}
+                <span><a href="/user/register/">注册</a></span>
+                <span><a href="/user/login/">登录</a></span>
+            {% endif %}
+
+        </div>
+    </div>
+    <br><br><br>
+    <div class="content">
+        {% block body %}
+        {% endblock %}
+    </div>
+    {% block script %}
+    {% endblock %}
+</body>
+</html>

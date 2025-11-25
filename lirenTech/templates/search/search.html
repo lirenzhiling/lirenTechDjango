@@ -1,0 +1,34 @@
+{% extends "blog/index.html" %}
+
+{% block body %}
+    {% if query %}
+        <h3>搜索结果：</h3>
+
+        <table class="post">
+            {% for p in page.object_list %}
+                <tr>
+                    <td>
+                        <a href="/detail"><img src="/static/media/{{ p.object.img }}"></a>
+                    </td>
+                    <td>
+                        <div class="content">
+                            <a href="/detail/?id={{ p.object.id }}">
+                                <h4>{{ p.object.title }}</h4>
+                                <br>
+                                <span>
+                                    {% load blog_filter %}
+                                    {{ p.object.content|my_filter:50|safe }}
+                                </span>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+            {% empty %}
+                <p>没有符合条件的内容。。。</p>
+            {% endfor %}
+        </table>
+    {% else %}
+        <h2>您什么都没搜索哦。。。</h2>
+    {% endif %}
+
+{% endblock %}

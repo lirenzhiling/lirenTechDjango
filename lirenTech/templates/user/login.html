@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>登录</title>
+    <script src="/static/js/jquery-2.1.4.min.js" rel="script" type="application/javascript"></script>
+    <link href="/static/css/register.css" type="text/css" rel="stylesheet">
+</head>
+<body>
+    <div class="register_contain">
+        <div class="register_header">
+          <h2>利刃科技账号登录</h2>
+        </div>
+        <form class="register_body" autocomplete="off" method="post">
+            {% csrf_token %}
+            用户名：<input class="input" type="text" name="user"><span></span><br>
+            密码：<input class="input" type="password" name="password"><span></span><br>
+            <input class="input" type="submit" value="登录" id="register_submit" onclick="return false">
+            <span style="color: red;display: none"></span>
+        </form>
+    </div>
+{#    <form method="post">#}
+{#        {% csrf_token %}#}
+{#        用户名：<input type="text" name="user"><span></span><br>#}
+{#        密码：<input type="password" name="password"><span></span><br>#}
+{#        <input type="submit" value="登录" onclick="return false"><span style="color: red;display: none"></span>#}
+{#        <input type="submit" value="登录"><span style="color: red;display: none"></span>#}
+{#    </form>#}
+    <script>
+        $(function () {
+            is_error_username=false
+            is_error_pwd=false
+            function check_name() {
+                $user=$("input[name='user']")
+                username=$user.val()
+                csrf=$("input[name='csrfmiddlewaretoken']").val()
+                if (username){
+                    data={"username":username,"csrfmiddlewaretoken":csrf}
+                    $.ajax({
+                        url:"/user/check_username/",
+                        data:data,
+                        type:'post',
+                        success:function (data) {
+                            if (data.error==1){
+                                $("input[name='user']").next().hide()
+                                is_error_username=true
+                            }else {
+                                $("input[name='user']").next().html("该账号不存在").show()
+                                is_error_username=false
+                            }
+                        }
+                    })
+                }else {
+                    $("input[name='user']").next().html('账号不能为空').show()
+                    is_error_username=false
+                }
+            }
+            function check_pwd() {
+                pwd=$("input[name='password']").val()
+                if (pwd){
+                    $("input[name='password']").next().hide()
+                    is_error_pwd=true
+                }else {
+                    $("input[name='password']").next().html('密码不能为空').show()
+                    is_error_pwd=false
+                }
+            }
+            $("input[name='user']").blur(function () {
+                check_name()
+            })
+            $("input[name='password']").blur(function () {
+                check_pwd()
+            })
+            $(":submit").click(function () {
+                check_name()
+                check_pwd()
+                if (is_error_username && is_error_pwd){
+                    user=$("input[name='user']").val()
+                    password=$("input[name='password']").val()
+                    csrfmiddlewaretoken=$("input[name='csrfmiddlewaretoken']").val()
+                    $.post('/user/login/',{"user":user,"password":password,csrfmiddlewaretoken},function (data) {
+                        if (data.error==200){
+                            window.location.href=data.url
+                        }else {
+                            $(":submit").next().html(data.errmsg).show()
+                        }
+                    })
+                }
+            })
+        })
+
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,17 @@
+{% extends "index.html" %}
+
+{% block body %}
+    <h1>detail</h1>
+    <div id="detail">
+        <div id="detailAuthor">
+            <img style="width: 80px;height: 80px;border-radius: 80px" src="/static/media/{{ detail_post.author.head }}">
+            <span style="margin-left: 20px">{{ detail_post.author.username }}</span>
+
+        </div>
+        <div id="detailPost">
+            <h1>{{ detail_post.title }}</h1>
+            {{ detail_post.content|safe }}
+        </div>
+    </div>
+{% endblock %}
+

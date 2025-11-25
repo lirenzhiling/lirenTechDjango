@@ -1,0 +1,81 @@
+{% extends "blog/index.html" %}
+
+
+
+{% block body %}
+    <div class="search">
+        <form action="/search/" method="get">
+            <input id="searchAll" placeholder="搜索校园趣事" name="q">
+            <button type="submit">搜索</button>
+        </form>
+    </div>
+    <table class="post">
+        {% for p in p_list %}
+            <tr>
+                <td>
+                    <a href="/detail"><img src="/static/media/{{ p.img }}"></a>
+                </td>
+                <td>
+                    <div class="content">
+                        <a href="/detail/?id={{ p.id }}">
+                            <h4>{{ p.title }}</h4>
+                            <br>
+                            <span>
+                                {% load blog_filter %}
+                                {{ p.content|my_filter:50|safe }}
+                            </span>
+                        </a>
+                    </div>
+
+
+                </td>
+            </tr>
+        {% endfor %}
+    </table>
+    <nav aria-label="...">
+      <ul class="pagination">
+        <li>
+          <a href="/">
+            <span aria-hidden="true">&laquo;</span>
+          </a>
+        </li>
+        {% if p_list.has_previous %}
+          <li>
+            <a href="/?page={{ p_list.previous_page_number }}">
+        {% else %}
+          <li class="disabled">
+            <a>
+        {% endif %}
+              <span aria-hidden="true">&lt;</span>
+          </a>
+        </li>
+        {% for p in p_list.paginator.page_range %}
+            {% if p_list.number == p %}
+                <li class="active">
+                  <a>{{ p }}<span class="sr-only">(current)</span></a>
+                </li>
+            {% else %}
+                <li>
+                  <a href="/?page={{ p }}">{{ p }}<span class="sr-only">(current)</span></a>
+                </li>
+            {% endif %}
+        {% endfor %}
+
+        {% if p_list.has_next %}
+          <li>
+            <a href="/index/?page={{ p_list.next_page_number }}">
+        {% else %}
+          <li class="disabled">
+            <a>
+        {% endif %}
+            <span aria-hidden="true">&gt;</span>
+          </a>
+        </li>
+        <li>
+          <a href="/?page={{ p_list.paginator.num_pages }}">
+            <span aria-hidden="true">&raquo;</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+{% endblock %}
